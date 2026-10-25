@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Kalendar : calendrier familial et scolaire pour le Québec, garde partagée, service de garde et impression. Sans compte ni suivi.">
+  <title>Kalendar | Calendrier familial et scolaire</title>
+  <link rel="icon" href="assets/logo-kalendar.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#calendrier" class="skip-link">Aller au calendrier</a>
+  <header class="site-header">
+    <div class="brand-lockup"><img class="brand-logo" src="assets/logo-kalendar.svg" alt="Logo Kalendar" width="100" height="44"><div><div class="brand-sub">Pour les familles du Québec</div><div class="brand-name">Kalendar <em>familial</em></div></div></div>
+    <div class="offline-pill"><span class="offline-dot"></span> Privé · sur cet appareil</div>
+  </header>
+
+  <main class="main-shell">
+    <section class="setup-workspace" aria-label="Configurer les semaines types">
+      <div class="workspace-head">
+        <div><span class="eyebrow eyebrow-teal">Kalendar · Organisation familiale</span><h1>Configurez vos semaines types.</h1><p>Choisissez le rythme, construisez la semaine habituelle et le calendrier se remplit automatiquement. Vous pourrez ensuite corriger une date particulière.</p></div>
+        <div class="workspace-number">2026 <span>—</span> 2027</div>
+      </div>
+      <section class="workspace-card school-picker-card" aria-labelledby="school-picker-heading">
+        <div class="workspace-card-heading"><span class="step-number">Base</span><h2 id="school-picker-heading">Calendrier scolaire de votre enfant</h2></div>
+        <p class="help">Par défaut, Kalendar affiche <strong>Québec — fériés communs seulement</strong>. Pour les congés scolaires réels, cherchez votre centre de services scolaire ou votre commission scolaire, puis sélectionnez le <strong>secteur ou l’école</strong>.</p>
+        <div class="school-picker-fields">
+          <div><label class="label" for="school-search">Rechercher un organisme</label><input id="school-search" type="search" placeholder="Ex. Québec, Beauce, Montréal…" autocomplete="off"></div>
+          <div><label class="label" for="school-organization">Centre ou commission scolaire</label><select id="school-organization"><option value="">Choisir un organisme</option></select></div>
+          <div><label class="label" for="school-calendar">Calendrier scolaire précis</label><select id="school-calendar"><option value="">Choisir d’abord un organisme</option></select></div>
+        </div>
+        <div class="school-picker-actions"><button type="button" id="load-school-calendar" class="button button-primary" disabled>Charger comme calendrier de base</button><span id="school-search-count" class="tiny-help"></span></div>
+        <div class="school-preview" id="school-preview" role="status" aria-live="polite">Choisissez un organisme et son calendrier.</div>
+        <div class="school-current" id="school-current" aria-live="polite"></div>
+        <p class="tiny-help">Les dates sont issues du fichier 2026-2027 fourni. Certaines extractions sont incomplètes : une date absente ne prouve pas qu’il y a classe. Les modifications personnelles de garde et de congés restent enregistrées lors d’un changement de base.</p>
+      </section>
+      <div class="setup-top">
+        <section class="workspace-card cycle-card" aria-labelledby="cycle-heading">
+          <div class="workspace-card-heading"><span class="step-number">01</span><h2 id="cycle-heading">Quel est votre rythme?</h2></div>
+          <div class="pattern-switch" id="pattern-switch" role="group" aria-label="Fréquence des semaines types">
+            <button type="button" data-repeat="2" class="pattern-choice is-active" aria-pressed="true"><strong>Deux semaines</strong><small>Semaine A, puis B, en alternance</small></button>
+            <button type="button" data-repeat="1" class="pattern-choice" aria-pressed="false"><strong>Une semaine</strong><small>La même semaine se répète</small></button>
+          </div>
+          <select id="repeat" hidden aria-label="Répétition"><option value="2">2 semaines</option><option value="1">1 semaine</option></select>
+          <div class="form-inline"><div><label class="label" for="anchor">Date dans la semaine A</label><input type="date" id="anchor"><small>La référence reste liée au lundi, même si la grille débute le dimanche.</small></div><div><label class="label" for="week-start">Afficher les semaines</label><select id="week-start"><option value="monday">Lundi à dimanche</option><option value="sunday">Dimanche à samedi</option></select></div></div>
+          <div class="activate-line"><span id="custody-state">Le modèle est prêt à personnaliser.</span><button type="button" id="enable-custody" class="button button-quiet">Activer la garde</button></div>
+        </section>
+        <section class="workspace-card options-card" aria-label="Couleurs et jours d’école">
+          <div class="workspace-card-heading"><span class="step-number">02</span><h2>Couleurs et école</h2></div>
+          <div class="color-control"><label for="color-papa"><span class="swatch-dot dad-dot"></span> Papa</label><input type="color" id="color-papa" aria-label="Couleur de papa"></div>
+          <div class="color-control"><label for="color-maman"><span class="swatch-dot mom-dot"></span> Maman</label><input type="color" id="color-maman" aria-label="Couleur de maman"></div>
+          <p class="tiny-help">Les périodes de classe seront blanches si les dates de fréquentation sont renseignées.</p>
+          <div class="school-window-fields"><div><label class="label" for="school-from">Début des classes</label><input type="date" id="school-from"></div><div><label class="label" for="school-to">Fin des classes</label><input type="date" id="school-to"></div></div>
+          <button id="save-school-window" type="button" class="button button-quiet full">Enregistrer les dates de classe</button>
+        </section>
+      </div>
+      <div class="setup-top planning-top">
+        <section class="workspace-card marks-card" aria-labelledby="marks-heading">
+          <div class="workspace-card-heading"><span class="step-number">03</span><h2 id="marks-heading">Repères de la journée</h2></div>
+          <p class="help">Ces heures déterminent <strong>les trois bandes colorées</strong>. Elles ne sont pas des arrivées ou des départs du service de garde.</p>
+          <div class="day-preset-row"><label class="label" for="day-marks-preset">Horaires de sortie suggérés</label>
+            <select id="day-marks-preset"><option value="">Personnalisé — choisir ci-dessous</option><option value="08:00|12:00|16:00">8 h / 12 h / 16 h (initial)</option><option value="08:00|12:00|15:10">Sortie à 15 h 10</option><option value="08:00|12:00|15:15">Sortie à 15 h 15</option><option value="08:00|12:00|15:20">Sortie à 15 h 20</option><option value="08:00|12:00|15:30">Sortie à 15 h 30</option></select>
+          </div>
+          <div class="marks-fields">
+            <div><label class="label" for="mark-start">Début du matin</label><input type="time" id="mark-start" step="60"></div>
+            <div><label class="label" for="mark-middle">Début du midi</label><input type="time" id="mark-middle" step="60"></div>
+            <div><label class="label" for="mark-evening">Début après l’école</label><input type="time" id="mark-evening" step="60"></div>
+          </div>
+          <div class="marks-preview" aria-label="Aperçu du découpage"><span id="marks-preview-one">8:00–12:00</span><span id="marks-preview-two">12:00–16:00</span><span id="marks-preview-three">16:00–dodo</span></div>
+          <div class="marks-bottom"><button class="button button-primary" type="button" id="save-day-marks">Appliquer aux calendriers</button><span id="marks-save-feedback" role="status"></span></div>
+        </section>
+        <section class="workspace-card presets-card" aria-labelledby="presets-heading">
+          <div class="workspace-card-heading"><span class="step-number">04</span><h2 id="presets-heading">Modèles de garde courants</h2></div>
+          <p class="help">Exemple initial : <strong>2–2–3 (Papa/Maman alternés)</strong>, entièrement personnalisable. Exemples de calendriers parentaux utilisés au Québec. <strong>Aucun n’est imposé</strong> : adaptez-les à votre entente.</p>
+          <label class="label" for="custody-preset">Choisir un modèle de semaines types</label>
+          <select id="custody-preset">
+            <option value="alternating">1 semaine / 2 · alternance complète</option>
+            <option value="223">2–2–3 · alternance de petites périodes</option>
+            <option value="5225">5–2–2–5 · mêmes jours en semaine</option>
+            <option value="weekends">1 fin de semaine sur 2 · du vendredi soir au dimanche</option>
+            <option value="weekly">Même semaine · répétée chaque semaine</option>
+          </select>
+          <div class="preset-actions"><div><label class="label" for="preset-parent">Parent de référence</label><select id="preset-parent"><option value="papa">Papa</option><option value="maman">Maman</option></select></div></div>
+          <div class="exchange-config">
+            <div id="preset-exchange-day-wrap"><label class="label" for="preset-exchange-day">Jour d’échange (7–7)</label><select id="preset-exchange-day"><option value="0">Lundi</option><option value="1">Mardi</option><option value="2">Mercredi</option><option value="3">Jeudi</option><option value="4" selected>Vendredi</option><option value="5">Samedi</option><option value="6">Dimanche</option></select></div>
+            <div><label class="label" for="preset-exchange-mode">Heure de changement de garde</label><select id="preset-exchange-mode"><option value="school">À la sortie de l’école (repère personnalisé)</option><option value="daycare">Après le service de garde</option><option value="18:00">18 h</option><option value="17:00">17 h</option><option value="custom">Heure personnalisée</option></select></div>
+            <div id="preset-exchange-daycare-wrap" hidden><label class="label" for="preset-exchange-daycare">Départ du service de garde</label><input type="time" id="preset-exchange-daycare" value="17:30" step="60"></div>
+            <div id="preset-exchange-custom-wrap" hidden><label class="label" for="preset-exchange-custom">Heure exacte</label><input type="time" id="preset-exchange-custom" value="15:10" step="60"></div>
+            <div id="preset-return-time-wrap" hidden><label class="label" for="preset-return-time">Retour dimanche (fin de semaine / 2)</label><input type="time" id="preset-return-time" value="18:00" step="60"></div>
+          </div>
+          <button type="button" id="apply-custody-preset" class="button button-primary full">Générer mes semaines et mes transferts</button>
+          <div id="preset-description" class="preset-description" aria-live="polite"></div>
+          <p class="tiny-help">Les passages se font à l’heure prévue, même au milieu d’une bande : celle-ci affiche alors les deux couleurs. Aucune durée de déplacement n’est inventée. Les exceptions particulières sont conservées.</p>
+        </section>
+      </div>
+      <section class="workspace-card template-workspace" id="template-section" aria-labelledby="template-heading">
+        <div class="template-topline"><div><div class="workspace-card-heading"><span class="step-number">05</span><h2 id="template-heading">Votre semaine habituelle</h2></div><p class="muted template-help">Modifiez les personnes pour chaque partie de journée. Les changements se répètent automatiquement.</p></div><div class="week-tabs" id="week-tabs" role="group" aria-label="Choisir la semaine type"><button type="button" class="tab active" data-week="0">Semaine A</button><button type="button" class="tab" data-week="1">Semaine B</button></div></div>
+        <div class="template-actions"><button type="button" class="button button-quiet" id="fill-week-papa">Tout chez Papa</button><button type="button" class="button button-quiet" id="fill-week-maman">Tout chez Maman</button><button type="button" class="button button-quiet two-week-action" id="copy-week">Copier A → B</button><button type="button" class="button button-quiet two-week-action" id="invert-week">Inverser A → B</button><button type="button" id="reset-template" class="button button-quiet">Modèle initial</button></div>
+        <div class="template-table-wrap"><div class="template-table-head" aria-hidden="true"><span>Jour</span><span id="template-head-morning">8–12 h</span><span id="template-head-afternoon">12–16 h</span><span id="template-head-evening">16 h–dodo</span><span>Horaires</span></div><div id="template-grid" class="template-grid"></div></div>
+        <div class="week-logistics" id="week-logistics">
+          <div class="week-logistics-head"><div><span class="eyebrow">Horaires récurrents</span><h3 id="week-logistics-heading">Lundi · Semaine A</h3><p>Heures <strong>prévues</strong> de service de garde et de transfert (distinctes des trois repères colorés ci-dessus). Le service de garde récurrent s’applique seulement les jours de classe.</p></div><span class="schedule-chip">Service de garde + transfert</span></div>
+          <div class="week-logistics-grid">
+            <fieldset class="schedule-fieldset"><legend>Service de garde · matin</legend><div class="row-two"><div><label class="label" for="week-before-arrival">Arrivée</label><input type="time" step="60" id="week-before-arrival"></div><div><label class="label" for="week-before-departure">Départ</label><input type="time" step="60" id="week-before-departure"></div></div></fieldset>
+            <fieldset class="schedule-fieldset"><legend>Service de garde · après l’école</legend><div class="row-two"><div><label class="label" for="week-after-arrival">Arrivée</label><input type="time" step="60" id="week-after-arrival"></div><div><label class="label" for="week-after-departure">Départ</label><input type="time" step="60" id="week-after-departure"></div></div></fieldset>
+            <fieldset class="schedule-fieldset"><legend>Transfert de garde</legend><div class="row-two"><div><label class="label" for="week-transfer-departure">Départ</label><input type="time" step="60" id="week-transfer-departure"></div><div><label class="label" for="week-transfer-arrival">Arrivée</label><input type="time" step="60" id="week-transfer-arrival"></div><div><label class="label" for="week-transfer-from">De</label><select id="week-transfer-from"><option value="">Non précisé</option><option value="papa">Papa</option><option value="maman">Maman</option><option value="autre">Autre</option></select></div><div><label class="label" for="week-transfer-to">À</label><select id="week-transfer-to"><option value="">Non précisé</option><option value="papa">Papa</option><option value="maman">Maman</option><option value="autre">Autre</option></select></div></div></fieldset>
+          </div>
+          <details class="advanced-details"><summary>Transfert manuel (ajustement avancé)</summary>
+          <div class="exchange-shortcut"><div><label class="label" for="exchange-preset">Retoucher un transfert sur une seule journée type</label><select id="exchange-preset"><option value="4|after">Vendredi · à la sortie de l’école</option><option value="4|18:00">Vendredi · 18 h</option><option value="6|18:00">Dimanche · 18 h</option><option value="0|08:00">Lundi · 8 h</option><option value="2|18:00">Mercredi · 18 h</option><option value="3|18:00">Jeudi · 18 h</option></select></div><button type="button" id="apply-exchange-preset" class="button button-quiet">Ajouter à ce jour type</button><small>Préremplit le départ et l’arrivée à cette heure, sans inventer un temps de trajet. Vous pouvez ensuite préciser les vraies heures et les parents.</small></div>
+          </details>
+          <div class="week-logistics-actions"><button type="button" class="button button-primary" id="save-week-logistics">Enregistrer cet horaire type</button><button type="button" class="button button-quiet" id="copy-week-logistics-days">Copier le service de garde du lundi au vendredi</button><button type="button" class="button button-quiet" id="clear-week-logistics">Effacer les horaires de ce jour</button><span id="week-save-feedback" role="status" aria-live="polite"></span></div>
+        </div>
+      </section>
+    </section>
+    <aside class="settings" aria-label="Exceptions et sauvegarde">
+      <div class="settings-title"><span class="eyebrow">Au besoin</span><h2>Une journée différente?</h2><p>La semaine type reste inchangée. Ajustez seulement la date concernée.</p></div>
+      <div class="control-card painting-note"><label class="label" for="paint-parent">Changer une tranche sur le calendrier</label><select id="paint-parent"><option value="papa">Papa</option><option value="maman">Maman</option><option value="none">Sans couleur</option></select><p class="muted small">Choisissez ici Papa, Maman ou blanc, puis cliquez sur la tranche de la journée à droite.</p></div>
+      <section class="control-card">
+        <div class="control-heading"><span class="step-number">03</span><h2>Exception pour une date</h2></div>
+        <p class="help">Choisissez un jour dans le calendrier. Une exception ne modifie jamais les semaines types.</p>
+        <label class="label" for="selected-date">Date choisie</label>
+        <input type="date" id="selected-date">
+        <label class="toggle-line"><input type="checkbox" id="selected-dayoff"> <span>Congé</span></label>
+        <button type="button" id="reset-day" class="button button-quiet full">Retirer les exceptions de garde</button>
+        <button type="button" id="reset-dayoff" class="text-button">Rétablir le congé scolaire d’origine</button>
+      </section>
+      <details class="advanced-details"><summary>Heures particulières pour une date</summary>
+      <section class="control-card" id="logistics-section">
+        <div class="control-heading"><span class="step-number">04</span><h2>Horaires d’une date précise</h2></div>
+        <p class="help">Exception d’horaire pour la date choisie seulement. Les semaines types se configurent au-dessus.</p>
+        <div class="schedule-edit-head"><strong id="schedule-date-title">Horaire prévu</strong><span class="muted small" id="schedule-repeat-hint"></span></div>
+        <fieldset class="schedule-fieldset">
+          <legend>Service de garde — matin</legend>
+          <div class="row-two">
+            <div><label class="label" for="before-arrival">Arrivée prévue au service</label><input id="before-arrival" type="time" step="60"></div>
+            <div><label class="label" for="before-departure">Départ prévu du service</label><input id="before-departure" type="time" step="60"></div>
+          </div>
+        </fieldset>
+        <fieldset class="schedule-fieldset">
+          <legend>Service de garde — après l’école</legend>
+          <div class="row-two">
+            <div><label class="label" for="after-arrival">Arrivée prévue au service</label><input id="after-arrival" type="time" step="60"></div>
+            <div><label class="label" for="after-departure">Départ prévu du service</label><input id="after-departure" type="time" step="60"></div>
+          </div>
+        </fieldset>
+        <fieldset class="schedule-fieldset">
+          <legend>Transfert de garde / trajet</legend>
+          <div class="row-two">
+            <div><label class="label" for="transfer-departure">Départ prévu</label><input id="transfer-departure" type="time" step="60"></div>
+            <div><label class="label" for="transfer-arrival">Arrivée prévue</label><input id="transfer-arrival" type="time" step="60"></div>
+          </div>
+          <div class="row-two">
+            <div><label class="label" for="transfer-from">Départ de</label><select id="transfer-from"><option value="">Non précisé</option><option value="papa">Papa</option><option value="maman">Maman</option><option value="autre">Autre</option></select></div>
+            <div><label class="label" for="transfer-to">Arrivée chez</label><select id="transfer-to"><option value="">Non précisé</option><option value="papa">Papa</option><option value="maman">Maman</option><option value="autre">Autre</option></select></div>
+          </div>
+        </fieldset>
+        <button type="button" id="save-schedule-date" class="button button-primary full">Enregistrer pour cette date</button>
+        <button type="button" id="clear-schedule-date" class="text-button">Revenir à l’horaire habituel</button>
+        <p class="muted small">La répétition suit les mêmes semaines A/B que la garde. Une modification à une seule date a priorité. Les jours de congé n’activent pas automatiquement le service de garde.</p>
+      </section>
+      </details>
+      <section class="control-card secondary-controls">
+        <div class="control-heading"><span class="step-number">05</span><h2>Sauvegarder</h2></div>
+        <p class="help">Tout reste dans ce navigateur. Gardez une copie JSON pour transférer ou sauvegarder.</p>
+        <div class="actions-split"><button id="export" type="button" class="button button-quiet">Exporter</button><button id="import" type="button" class="button button-quiet">Importer</button></div>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+        <p class="muted small">Aucun compte requis. N’importez que des fichiers de confiance.</p>
+      </section>
+    </aside>
+    <section class="calendar-column" id="calendrier" aria-label="Calendrier mensuel">
+      <div class="hero-top"><div><div class="eyebrow eyebrow-teal">2 formats Lettre · prêts à imprimer</div><h2>Notre calendrier</h2><p>Aperçu de vos semaines types, congés et horaires prévus.</p></div><div class="year-sticker" aria-label="Année scolaire 2026-2027"><b>2026</b><span>—</span><b>2027</b></div></div>
+      <div class="calendar-sheet">
+        <div class="calendar-toolbar">
+          <div class="month-nav"><button type="button" id="prev" aria-label="Mois précédent">‹</button><h3 id="month-title">Octobre 2026</h3><button type="button" id="next" aria-label="Mois suivant">›</button></div>
+          <div class="toolbar-actions"><button type="button" id="today" class="button button-quiet">Ce mois-ci</button><button type="button" id="print-month" class="button button-primary"><span aria-hidden="true">▣</span> Imprimer le mois</button></div>
+        </div>
+        <div class="legend" aria-label="Légende"><span><i class="legend-mark papa-mark"></i> Papa</span><span><i class="legend-mark maman-mark"></i> Maman</span><span><i class="legend-holiday"></i> Congé</span><span class="legend-sg">SG = Service de garde</span><span class="legend-note" id="calendar-slot-legend">3 portions par journée : 8–12 h · 12–16 h · 16 h–dodo</span></div>
+        <p id="month-note" class="source-note"></p>
+        <p class="mobile-hint">↔ Faites glisser le calendrier pour voir les 7 jours de la semaine.</p><div class="calendar-scroll"><div id="weekday-headings" class="weekdays" aria-hidden="true"></div><div id="calendar-grid" class="calendar-grid" aria-label="Jours du mois"></div></div>
+      </div>
+      <div class="below-calendar"><div class="gentle-note"><span class="note-icon" aria-hidden="true">✳</span><p>Un jour exceptionnel? Sélectionnez une date pour ajuster la garde ou les heures. Les semaines types ne changent pas.</p></div><div class="print-shortcuts"><button id="print-months" type="button" class="button button-quiet">12 mois · 12 pages Lettre</button><button id="print-year" type="button" class="button button-outline">Année complète · 1 page Lettre</button></div></div>
+      <footer class="page-footer"><span>Kalendar · Outil familial indépendant</span><span id="footer-school-source">Données scolaires 2026–2027 · Vérifiez les avis de votre école.</span></footer>
+    </section>
+  </main>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+  <div id="print-root" aria-hidden="true"></div>
+  <script src="src/core.js"></script>
+  <script src="data/cssbe-2026-2027.js"></script>
+  <script src="data/quebec-2026-2027.js"></script>
+  <script src="src/school-catalog.js"></script>
+  <script src="src/app.js" defer></script>
+</body>
+</html>

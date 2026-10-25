@@ -1,0 +1,8 @@
+{
+  "name": "kalendar",
+  "version": "0.9.0",
+  "private": true,
+  "description": "Privacy-focused family and school calendar generator for Quebec, with shared custody schedules, childcare timing and print-ready layouts.",
+  "scripts": {"test": "node --test", "serve": "python3 -m http.server 8780"},
+  "engines": {"node": ">=18"}
+}
